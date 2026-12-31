@@ -1,0 +1,494 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Add to Nocturne</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 26'><path fill='%23B7A6FF' d='M2 26V3l8 6h10l8-6v23z'/></svg>">
+<style>
+body{margin:0;background:#0C0A14;color:#F6EAD3;font-family:Segoe UI,sans-serif;font-size:14px}
+main{max-width:720px;margin:0 auto;padding:26px 24px 60px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:18px}h1{font-size:22px;margin:0;flex:1}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:#17132A;border-radius:11px;padding:8px 13px;font-size:13px}
+button:hover{filter:brightness(1.25)}button:disabled{opacity:.45;cursor:default;filter:none}
+#who{color:#9C93C4}
+.drop{display:flex;align-items:center;justify-content:center;gap:14px;border:2px dashed #55467F;border-radius:18px;color:#B7A6FF;padding:14px;margin-bottom:14px;cursor:pointer;text-align:left}
+.drop b{display:block;color:#F6EAD3}.drop small{color:#9C93C4}.drop{flex-direction:column;text-align:center;min-height:150px;box-sizing:border-box}.drop b{font-size:16px}
+.drop.big{height:360px}.drop.big b{font-size:18px}.drop.over{background:#1D1735;border-color:#B7A6FF}
+.bar{display:flex;align-items:center;gap:8px;margin-bottom:8px}.bar b{flex:1}
+button.hot{background:#2B2050;color:#B7A6FF;font-weight:700;box-shadow:inset 0 0 0 1px #55467F}
+.row{display:flex;align-items:center;gap:11px;background:#17132A;border-radius:13px;padding:9px 12px;margin-bottom:6px}
+.name{flex:1;min-width:0;overflow-wrap:anywhere}.row small{display:block;font-size:11px;color:#9C93C4}
+input[type=checkbox]{width:19px;height:19px;accent-color:#B7A6FF;margin:0;cursor:pointer}
+.mini{width:30px;height:30px;padding:0;background:#2B2050}
+.group{border:1px solid #55467F;border-radius:18px;padding:12px;margin-bottom:8px;background:#110E20}
+.group small{font-size:11px;color:#9C93C4}
+.title{box-sizing:border-box;width:100%;font:inherit;color:inherit;background:#0C0A14;border:1px solid #55467F;border-radius:11px;padding:8px 12px;margin:4px 0 9px}
+.note{display:flex;align-items:center;gap:8px;font-size:12px;color:#9BE3B0;white-space:pre-line}.note span{flex:1}.note.warn{color:#FFD08A}
+.ok{color:#9BE3B0}.bad{color:#FF9A9A}
+.prog{height:5px;border-radius:3px;background:#3A2F66;margin-top:5px}.prog i{display:block;height:5px;border-radius:3px;background:#B7A6FF}
+#send{width:100%;margin-top:10px;background:#B7A6FF;color:#0C0A14;font-weight:700;font-size:14px;padding:12px}
+p{text-align:center;color:#9C93C4;font-size:12px}
+.sum{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;font-size:12px}.sum span{background:#17132A;border-radius:20px;padding:6px 12px;color:#C9C0EC}.sum i{display:inline-block;width:8px;height:8px;border-radius:4px;margin-right:7px}
+.match{margin-top:10px;background:#0C0A14;border-radius:13px;padding:11px 12px}.mh{display:flex;align-items:center;gap:10px}.match .mini-cv{width:28px;height:40px;flex:none;overflow:hidden;border-radius:6px;font-size:0}
+.mt{flex:1;min-width:0}.mt b{display:block;font-size:13px}.mt small{color:#736B96}
+.unlink{background:none;box-shadow:inset 0 0 0 1px #3A2F66;color:#C9C0EC;font-size:12px;white-space:nowrap}
+.chart{display:flex;gap:2px;height:7px;margin-top:11px;border-radius:4px;overflow:hidden}.chart i{display:block;min-width:8px}
+.old{background:#55467F}.add{background:#7FE0A0}.skip{background:repeating-linear-gradient(135deg,#55467F 0 3px,#2B2050 3px 6px)}.gap{background:repeating-linear-gradient(135deg,#FFD08A 0 3px,#3D3018 3px 6px)}
+.ends{display:flex;justify-content:space-between;font-size:10px;color:#736B96;margin-top:3px}
+.say{display:flex;align-items:center;gap:9px;margin-top:6px;font-size:12px;color:#C9C0EC}.say em{font-style:normal;font-weight:700;font-size:11px;border-radius:8px;padding:4px 9px;white-space:nowrap}
+.say.new em{background:#1F3B2E;color:#9BE3B0}.say.have em{background:#2B2050;color:#B7A6FF}.say.warn em{background:#3D3018;color:#FFD08A}
+.unlink svg{width:14px;height:14px;vertical-align:-3px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.removed em{font-style:normal;font-weight:700;font-size:11px;background:#2B2050;color:#B7A6FF;border-radius:8px;padding:4px 9px;margin-right:9px}
+.pick{margin-top:10px;background:none;box-shadow:inset 0 0 0 1px #55467F;color:#B7A6FF;font-size:12px}
+.search{width:100%;box-sizing:border-box;background:#17132A;border:0;border-radius:9px;padding:8px 11px;font:12px inherit;color:#F6EAD3;margin-bottom:6px}
+.opts{max-height:230px;overflow-y:auto}.opt{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:6px 8px;border-radius:9px;background:none;color:inherit}.opt[hidden]{display:none}.opt.on,.opt:hover{background:#2B2050}
+.opt .mt small{display:block;font-size:11px}.opt .mini-cv{width:30px;height:42px;flex:none;overflow:hidden;border-radius:6px;font-size:0}.note{font-size:12px;color:#9C93C4;padding:6px}
+.foot{text-align:right}.foot button{background:none;color:#9C93C4;font-size:12px}
+.alt{margin-top:9px;background:#2B2050;font-size:12px}
+.removed{margin-top:10px;display:flex;align-items:center;font-size:12px;color:#9C93C4;background:#0C0A14;border-radius:13px;padding:7px 12px}.removed span{flex:1}.removed button{background:none;color:#B7A6FF;font-weight:600}
+.row.book{align-items:flex-start;border-radius:14px;padding:11px 12px}.row.book>input{margin-top:36px}
+.thumb{width:66px;height:94px;flex:none;border-radius:9px;font-size:10px}
+.name b{display:block}
+.more{display:flex;align-items:center;gap:9px;width:100%;margin-top:9px;padding:3px 0;background:none;color:#B7A6FF;font-size:12px}
+.more i{flex:1;height:1px;background:#3A2F66}.more svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .24s ease}
+.more.open svg{transform:rotate(180deg)}
+/* A row going from 0fr to 1fr slides to the text's own height, whatever that is. */
+.fold{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .24s ease,opacity .24s ease,visibility .24s}
+.fold>div{overflow:hidden;min-height:0}.fold.open{grid-template-rows:1fr;opacity:1;visibility:visible}
+@media (prefers-reduced-motion:reduce){.fold,.more svg{transition:none}}
+.desc{font-size:12px;line-height:1.55;color:#C9C0EC;padding-top:8px;white-space:pre-line}.none{margin-top:9px;font-size:12px;color:#736B96}
+.group .first{display:flex;gap:12px;margin-bottom:9px}
+[hidden]{display:none!important}
+nav{display:flex;gap:6px;margin:-6px 0 14px}nav button{padding:8px 16px;border-radius:12px}nav button.on{background:#B7A6FF;color:#0C0A14;font-weight:700}
+.field{box-sizing:border-box;width:100%;font:inherit;color:inherit;background:#0C0A14;border:1px solid #55467F;border-radius:11px;padding:8px 12px;margin:3px 0 9px}
+textarea.field{height:190px;resize:vertical;line-height:1.5;font-size:13px}
+#search{background:#17132A;border-color:#17132A;margin:0 0 12px}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:14px 12px}
+.card{cursor:pointer;min-width:0}.card b{display:block;font-size:12px;margin-top:6px;overflow-wrap:anywhere}.card small{font-size:11px;color:#9C93C4}
+.cv{aspect-ratio:.7;border-radius:12px;background:#211A3C center/cover;display:flex;align-items:center;justify-content:center;color:#9C93C4;font-size:12px}
+.cv.none{border:2px dashed #55467F;box-sizing:border-box}.card:hover .cv{box-shadow:0 0 0 3px #55467F}
+.edit{display:flex;gap:18px;align-items:flex-start}.left{width:180px;text-align:center}.left button{width:100%;margin:8px 0 6px}.right{flex:1;min-width:0}.edit small{font-size:11px;color:#9C93C4}
+.acts{display:flex;gap:8px;align-items:center}.acts span{flex:1}button.gone{color:#FF9A9A}button.save{background:#B7A6FF;color:#0C0A14;font-weight:700;padding:8px 22px}
+</style>
+<main>
+  <header>
+    <svg width="30" height="26" viewBox="0 0 30 26" fill="#B7A6FF"><path d="M2 26V3l8 6h10l8-6v23z"/><circle cx="11" cy="17" r="2" fill="#0C0A14"/><circle cx="19" cy="17" r="2" fill="#0C0A14"/></svg>
+    <h1>Add to Nocturne</h1>
+    <button id="who">…</button>
+  </header>
+  <nav><button id="toLibrary" class="on">Library</button><button id="toAdd">Add books</button></nav>
+  <section id="library"></section>
+  <section id="adder" hidden>
+  <label class="drop big" id="drop">
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h-.5a4 4 0 0 1-.3-8A6 6 0 0 1 17.8 10.500 3.8 3.800 0 0 1 17.500 18H17M12 20.500V12M9 14.500l3-3 3 3"/></svg>
+    <span><b>Drop EPUB files here</b><small>or click to choose</small></span>
+    <input type="file" id="pick" accept=".epub,application/epub+zip" multiple hidden>
+  </label>
+  <div id="list"></div>
+  </section>
+</main>
+<script>
+const TOKEN = "__TOKEN__", $ = id => document.getElementById(id);
+// Each item is one book to be: {files:[...], title, ticked}. More than one file means a merge.
+let books = [], jobs = {}, account = {}, adding = 0, problems = [];
+
+const call = async (path, body, raw) => {
+  const reply = await fetch(path, {method: body === undefined ? "GET" : "POST", headers: {"X-Nocturne": TOKEN}, body: raw ? body : body && JSON.stringify(body)});
+  const data = await reply.json();
+  if (!reply.ok) throw new Error(data.problem || "Something went wrong");
+  return data;
+};
+const el = (tag, props, ...inside) => { const e = Object.assign(document.createElement(tag), props); e.append(...inside.filter(x => x !== null)); return e; };
+const mb = n => (n / 1048576).toFixed(1) + " MB";
+const chapters = f => f.first !== null ? `Chapters ${f.first}–${f.last}` : `${f.pages} pages`;
+const job = b => jobs[b.files[0].key];
+const locked = b => job(b) && job(b).state !== "Failed";
+const order = (a, b) => (a.first ?? 1e9) - (b.first ?? 1e9) || a.name.localeCompare(b.name, undefined, {numeric: true});
+const seriesName = f => f.name.replace(/\.epub$/i, "").replace(/[\s_\-–(\[]*(vol(ume)?|part|book|ch(apters?)?)?\.?\s*\d+(\s*[-–]\s*\d+)?[)\]]?\s*$/i, "") || f.title;
+
+function gaps(files) {
+  if (files.some(f => f.first === null)) return ["Chapter numbers couldn't be checked.", true];
+  const notes = files.slice(1).map((b, i) => {
+    const a = files[i];
+    if (b.first > a.last + 1) return `Chapters ${a.last + 1}–${b.first - 1} are in neither file.`;
+    if (b.first <= a.last) return `Chapters ${b.first}–${Math.min(a.last, b.last)} appear twice.`;
+    return null;
+  }).filter(Boolean);
+  return notes.length ? [notes.join("\n"), true] : [`Chapters ${files[0].first}–${files.at(-1).last} follow on with no gaps`, false];
+}
+
+async function add(list) {
+  problems = [];
+  for (const file of list) {
+    adding++; draw();
+    try {
+      const info = await call("/add?name=" + encodeURIComponent(file.name), file, true);
+      if (books.some(b => b.files.some(f => (info.id && f.id === info.id) || (f.name === info.name && f.size === info.size)))) continue;
+      books.push({files: [info], title: info.title, ticked: false});
+    } catch (e) { problems.push(`${file.name}: ${e.message}`); }
+    finally { adding--; draw(); }
+  }
+}
+
+function merge() {
+  const ticked = books.filter(b => b.ticked && !locked(b)), at = books.indexOf(ticked[0]);
+  const files = ticked.flatMap(b => b.files).sort(order);
+  books = books.filter(b => !ticked.includes(b));
+  books.splice(at, 0, {files, title: seriesName(files[0]), ticked: false});
+  draw();
+}
+
+const span = f => f.first === null ? `${f.pages} pages` : `Chapters ${f.first}–${f.last}`;
+// The first and last chapters of a book to be, over all its files.
+const range = b => {
+  const known = b.files.filter(f => f.first !== null);
+  return known.length === b.files.length ? {first: Math.min(...known.map(f => f.first)), last: Math.max(...known.map(f => f.last))} : null;
+};
+const matched = b => b.picked || !b.unmatched && (b.files.find(f => f.match) || {}).match || null;
+
+/** For every book in the list: what uploading it would do. Files for the same book count one after another. */
+function plans() {
+  const ends = {}, out = new Map();
+  [...books].sort((a, b) => (range(a)?.first ?? 1e9) - (range(b)?.first ?? 1e9)).forEach(b => {
+    const m = matched(b), r = range(b);
+    if (!m) return out.set(b, {kind: "fresh", send: true});
+    const end = ends[m.id] ?? m.last;
+    let p;
+    if (b.files.length === 1 && b.files[0].match?.identical) p = {kind: "same"};
+    else if (!r || end === null) p = {kind: "unknown", send: !!b.add, action: "append"};
+    else if (r.last <= end) p = {kind: "have", send: !!b.replace, action: "replace"};
+    else if (r.first > end + 1) p = {kind: "gap", send: !!b.add, action: "append"};
+    else p = {kind: "new", send: true, action: "append"};
+    Object.assign(p, {m, r, end});
+    if (p.send && p.action === "append" && r) ends[m.id] = r.last;
+    out.set(b, p);
+  });
+  return out;
+}
+
+function chart(p) {
+  const {m, r, end} = p;
+  if (!r || end === null || m.first === null) return [];
+  const from = Math.max(1, m.first), bar = [["old", end - from + 1]];
+  if (p.kind === "new" && r.first <= end) { bar[0][1] -= end - Math.max(r.first, from) + 1; bar.push(["skip", end - Math.max(r.first, from) + 1]); }
+  if (p.kind === "gap") bar.push(["gap", r.first - end - 1]);
+  if (p.kind !== "have") bar.push(["add", r.last - Math.max(r.first - 1, end)]);
+  return [el("div", {className: "chart"}, ...bar.filter(x => x[1] > 0).map(([name, n]) => el("i", {className: name, style: `flex:${n}`}))),
+    el("div", {className: "ends"}, el("span", {textContent: from}), el("span", {textContent: p.kind === "have" ? end : r.last}))];
+}
+
+function unlink() {
+  const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg"), line = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  icon.setAttribute("viewBox", "0 0 24 24"); line.setAttribute("d", "M9 15l6-6M10 6l1-1a4 4 0 0 1 6 6l-1 1M14 18l-1 1a4 4 0 0 1-6-6l1-1M4 4l16 16"); icon.append(line);
+  return icon;
+}
+
+/** The list of Drive books to add a file to, the closest name first. */
+function picker(b) {
+  if (b.picker) return b.picker;
+  const list = el("div", {className: "opts"}, el("div", {className: "note", textContent: "Looking in your Drive…"}));
+  const search = el("input", {className: "search", placeholder: "Search your Drive books…",
+    oninput: () => [...list.children].forEach(o => o.hidden = !o.dataset.title?.includes(search.value.trim().toLowerCase()))});
+  const close = () => { b.picking = false; b.picker = null; draw(); };
+  b.picker = el("div", {className: "match"}, search, list, el("div", {className: "foot"}, el("button", {textContent: "Cancel", onclick: close})));
+  const key = b.files[0].key;
+  call("/choices?key=" + key).then(({books: found}) => {
+    list.replaceChildren(...found.map((d, i) => {
+      const small = cover(d); small.classList.add("mini-cv");
+      const about = i === 0 && d.last ? `Chapters up to ${d.last} · closest name` : `${d.pages} pages`;
+      const option = el("button", {className: "opt" + (i === 0 && d.near >= .5 ? " on" : ""), onclick: async () => {
+        list.replaceChildren(el("div", {className: "note", textContent: "Reading that book…"}));
+        try { b.picked = {...await call(`/pick?key=${key}&id=${d.id}`), byHand: true}; b.unmatched = false; b.add = b.replace = false; }
+        catch (e) { alert(e.message); }
+        close();
+      }}, small, el("span", {className: "mt"}, el("b", {textContent: d.title}), el("small", {textContent: about})));
+      option.dataset.title = d.title.toLowerCase();
+      return option;
+    }));
+    if (!found.length) list.append(el("div", {className: "note", textContent: "There are no books in Drive yet."}));
+  }).catch(e => list.replaceChildren(el("div", {className: "note", textContent: e.message})));
+  return b.picker;
+}
+
+function matchBox(b, p) {
+  if (!account.email) return null;
+  if (b.picking) return picker(b);
+  const open = () => { b.picking = true; draw(); };
+  const m = matched(b);
+  if (!m) {
+    const add = el("button", {className: "pick", textContent: "＋ Add to a book in Drive", onclick: open});
+    return b.files.some(f => f.match) ? el("div", {}, el("div", {className: "removed"}, el("em", {textContent: "New book"}), el("span", {textContent: "Match removed. Uploads as a new book."}),
+      el("button", {textContent: "Undo", onclick: () => { b.unmatched = false; draw(); }})), add) : add;
+  }
+  const actions = m.byHand
+    ? [el("button", {className: "unlink", textContent: "Change", onclick: open}),
+       el("button", {className: "unlink", textContent: "Remove", onclick: () => { b.picked = null; b.unmatched = true; draw(); }})]
+    : [el("button", {className: "unlink", onclick: () => { b.unmatched = true; draw(); }}, unlink(), "Not this book")];
+  const small = cover(m); small.classList.add("mini-cv");
+  const {r, end, kind} = p;
+  const [look, chip, text] = kind === "same" ? ["have", "✓ Already there", "This exact file is in Drive."]
+    : kind === "have" ? ["have", "✓ Already there", b.replace ? "This file will replace the copy in Drive." : "Nothing new, so it won’t upload."]
+    : kind === "gap" ? ["warn", "Gap", `Chapters ${end + 1}–${r.first - 1} are in neither.${b.add ? " Will be added anyway." : ""}`]
+    : kind === "unknown" ? ["warn", "Can’t compare", b.add ? "Will be added to the end." : "Chapter numbers are missing, so it won’t upload unless you add it."]
+    : ["new", `+ ${r.last - end} new`, r.first <= end ? `${r.first}–${end} are already there, so only ${end + 1}–${r.last} are added.` : "Added to the end. Your place and read marks stay."];
+  const choose = (key, label, undo) => el("button", {className: "alt", textContent: b[key] ? undo : label, onclick: () => { b[key] = !b[key]; draw(); }});
+  return el("div", {className: "match"},
+    el("div", {className: "mh"}, small, el("div", {className: "mt"}, el("small", {textContent: m.byHand ? "Adding to" : "Matches in your Drive"}), el("b", {textContent: m.title}),
+      el("small", {textContent: (m.first === null ? "No chapter numbers" : m.first < 2 ? `Chapters up to ${m.last}` : `Chapters ${m.first}–${m.last}`) + (m.byHand ? " · picked by you" : m.similar ? " · similar name" : "")})),
+      ...actions),
+    ...chart(p),
+    el("div", {className: "say " + look}, el("em", {textContent: chip}), el("span", {textContent: text})),
+    kind === "have" && b.files.length === 1 ? choose("replace", "Replace the copy in Drive", "Keep the copy in Drive") : null,
+    kind === "gap" || kind === "unknown" ? choose("add", "Add anyway", "Don’t add") : null);
+}
+
+function status(b) {
+  const j = job(b);
+  if (!j) return null;
+  return el("span", {className: j.state === "In Drive" ? "ok" : "", textContent: j.state === "In Drive" ? "✓ In Drive" : ""});
+}
+
+const mini = (text, tip, run, off) => el("button", {className: "mini", textContent: text, title: tip, disabled: !!off, onclick: run});
+
+const thumbs = {};  // key -> picture address
+
+// The cover from inside a dropped file.
+function thumb(f) {
+  const box = el("div", {className: "cv thumb" + (thumbs[f.key] ? "" : " none"), textContent: thumbs[f.key] ? "" : "No cover"});
+  if (thumbs[f.key]) box.style.backgroundImage = `url(${thumbs[f.key]})`;
+  else if (f.pictured) fetch("/added?key=" + f.key, {headers: {"X-Nocturne": TOKEN}}).then(async reply => {
+    if (!reply.ok) return;
+    thumbs[f.key] = URL.createObjectURL(await reply.blob());
+    box.style.backgroundImage = `url(${thumbs[f.key]})`; box.textContent = ""; box.classList.remove("none");
+  });
+  return box;
+}
+
+function chevron() {
+  const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg"), line = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  icon.setAttribute("viewBox", "0 0 24 24"); line.setAttribute("d", "M6 9l6 6 6-6"); icon.append(line);
+  return icon;
+}
+
+function description(f) {
+  if (!f.about) return el("div", {className: "none", textContent: "No description in this file"});
+  const fold = el("div", {className: "fold"}, el("div", {}, el("div", {className: "desc", textContent: f.about})));
+  const button = el("button", {className: "more"}, el("span", {textContent: "Description"}), el("i"), chevron());
+  const set = () => { [fold, button].forEach(e => e.classList.toggle("open", !!f.open)); button.setAttribute("aria-expanded", !!f.open); };
+  button.onclick = () => { f.open = !f.open; set(); };
+  set();
+  return el("div", {}, button, fold);
+}
+
+function row(b, p) {
+  const f = b.files[0], j = job(b), busy = locked(b) && j.state !== "In Drive";
+  const under = !j || j.state === "In Drive" ? `${chapters(f)} · ${mb(f.size)}`
+    : j.state === "Failed" ? j.problem : j.state === "Uploading" ? `Uploading ${Math.round(j.done * 100)}%` : j.state + "…";
+  return el("div", {className: "row book"},
+    locked(b) ? null : el("input", {type: "checkbox", checked: b.ticked, onchange: e => { b.ticked = e.target.checked; draw(); }}),
+    thumb(f),
+    el("div", {className: "name"}, el("b", {textContent: b.files.length > 1 ? b.title : f.title}),
+      b.files.length > 1 ? null : el("small", {textContent: f.name}),
+      el("small", {textContent: under, className: j?.state === "Failed" ? "bad" : ""}),
+      busy ? el("div", {className: "prog"}, el("i", {style: `width:${j.done * 100}%`})) : null,
+      description(f), locked(b) ? null : matchBox(b, p)),
+    status(b),
+    mini("✕", "Remove from this list", () => { books.splice(books.indexOf(b), 1); draw(); }, busy));
+}
+
+function group(b, p) {
+  const [note, warn] = gaps(b.files);
+  const move = (i, by) => { const [f] = b.files.splice(i, 1); b.files.splice(i + by, 0, f); draw(); };
+  return el("div", {className: "group"},
+    el("div", {className: "first"}, thumb(b.files[0]), el("div", {className: "name"},
+      el("small", {textContent: "One book, titled"}),
+      el("input", {className: "title", value: b.title, oninput: e => b.title = e.target.value}),
+      description(b.files[0]))),
+    matchBox(b, p),
+    ...b.files.map((f, i) => el("div", {className: "row"},
+      el("div", {className: "name"}, `${i + 1}. ${f.name}`, el("small", {textContent: chapters(f)})),
+      mini("↑", "Move up", () => move(i, -1), i === 0),
+      mini("↓", "Move down", () => move(i, 1), i === b.files.length - 1),
+      mini("✕", "Take out", () => { b.files.splice(i, 1); if (b.files.length === 1) b.title = b.files[0].title; draw(); }))),
+    el("div", {className: "note" + (warn ? " warn" : "")}, el("span", {textContent: note}),
+      el("button", {textContent: "Unmerge", onclick: () => {
+        books.splice(books.indexOf(b), 1, ...b.files.map(f => ({files: [f], title: f.title, ticked: false}))); draw(); }})));
+}
+
+function draw() {
+  $("who").textContent = account.signing ? "Waiting for Google…" : account.email ? `${account.email} · Drive` : "Sign in with Google";
+  $("drop").classList.toggle("big", !books.length && !adding);
+  const ticked = books.filter(b => b.ticked && !locked(b));
+  const merged = ticked.reduce((n, b) => n + b.files.length, 0);
+  const waiting = books.filter(b => !locked(b));
+  const out = [];
+  if (account.problem) out.push(el("p", {className: "bad", textContent: account.problem}));
+  problems.forEach(t => out.push(el("p", {className: "bad", textContent: t})));
+  if (books.length) out.push(el("div", {className: "bar"},
+    el("b", {textContent: books.length === 1 ? "1 book" : `${books.length} books`}),
+    el("button", {textContent: "Select all", onclick: () => { waiting.forEach(b => b.ticked = true); draw(); }}),
+    el("button", {className: "hot", disabled: ticked.length < 2, textContent: ticked.length < 2 ? "Merge into one" : `Merge ${merged} into one`, onclick: merge})));
+  const plan = plans();
+  const count = test => waiting.filter(b => test(plan.get(b))).length;
+  const adding_to = count(p => p.send && p.kind !== "fresh"), fresh = count(p => p.send && p.kind === "fresh");
+  const look = count(p => !p.send && (p.kind === "gap" || p.kind === "unknown")), there = count(p => !p.send && (p.kind === "have" || p.kind === "same"));
+  const chips = [[adding_to, "#7FE0A0", n => `${n} book${n === 1 ? "" : "s"} to update`], [look, "#FFD08A", n => `${n} need${n === 1 ? "s" : ""} a look`],
+    [fresh, "#B7A6FF", n => `${n} new book${n === 1 ? "" : "s"}`], [there, "#55467F", n => `${n} already there`]].filter(c => c[0]);
+  if (waiting.some(b => matched(b) || b.unmatched)) out.push(el("div", {className: "sum"},
+    ...chips.map(([n, colour, say]) => el("span", {}, el("i", {style: "background:" + colour}), say(n)))));
+  books.forEach(b => out.push(b.files.length > 1 && !locked(b) ? group(b, plan.get(b)) : row(b, plan.get(b))));
+  if (adding) out.push(el("p", {textContent: "Reading…"}));
+  const sending = waiting.filter(b => plan.get(b).send);
+  const label = [adding_to ? `update ${adding_to} book${adding_to === 1 ? "" : "s"}` : "", fresh ? `upload ${fresh} new book${fresh === 1 ? "" : "s"}` : ""].filter(Boolean).join(", ");
+  if (waiting.length) out.push(el("button", {id: "send", disabled: !account.email || adding > 0 || !sending.length,
+    textContent: !account.email ? "Sign in to upload" : label ? label[0].toUpperCase() + label.slice(1) : "Nothing to upload",
+    onclick: async () => {
+      // Lowest chapters first, so that several files for one book go on in order.
+      const order = [...sending].sort((a, b) => (range(a)?.first ?? 1e9) - (range(b)?.first ?? 1e9));
+      const request = order.map(b => ({keys: b.files.map(f => f.key), title: b.files.length > 1 ? b.title : "",
+        action: plan.get(b).action || "new", target: matched(b)?.id || null}));
+      order.forEach(b => { jobs[b.files[0].key] = {state: "Waiting", done: 0}; b.ticked = false; }); draw();
+      await call("/upload", {books: request});
+    }}));
+  if (books.some(b => job(b)?.state === "In Drive")) out.push(el("p", {textContent: "Books in Drive show up on your phone’s Home, ready to download."}));
+  // Redrawing while a title is being typed would lose the cursor.
+  if (document.activeElement?.className !== "title") $("list").replaceChildren(...out);
+}
+
+async function watch() {
+  try {
+    const state = await call("/state");
+    const changed = JSON.stringify([state.jobs, state.account]) !== JSON.stringify([jobs, account]);
+    jobs = state.jobs; account = state.account;
+    if (changed) {
+      draw();
+      // The library is fetched on signing in, and again as uploads arrive.
+      const sent = Object.values(jobs).filter(j => j.state === "In Drive").length;
+      if (account.email && (shelf === null || sent !== watch.sent) && view === "library" && !editing) load();
+      watch.sent = sent;
+    }
+  } catch (e) {
+    $("list").replaceChildren(el("p", {textContent: "The upload tool has stopped. Open it again from your desktop, then reload this page."}));
+  }
+  setTimeout(watch, Object.values(jobs).some(j => !["In Drive", "Failed"].includes(j.state)) || account.signing ? 700 : 4000);
+}
+
+// ---- The library ----
+
+let shelf = null, shelfProblem = "", search = "", editing = null, view = "library";
+const covers = {};  // id and date -> picture address
+
+async function picture(b, box) {
+  if (!b.cover) return;
+  const key = b.id + b.cover;
+  if (!covers[key]) {
+    const reply = await fetch("/cover?id=" + b.id, {headers: {"X-Nocturne": TOKEN}});
+    if (!reply.ok) return;
+    covers[key] = URL.createObjectURL(await reply.blob());
+  }
+  box.style.backgroundImage = `url(${covers[key]})`; box.textContent = ""; box.classList.remove("none");
+}
+
+function cover(b) {
+  const box = el("div", {className: "cv none", textContent: "No cover"});
+  picture(b, box);
+  return box;
+}
+
+async function load() {
+  shelfProblem = "";
+  try { shelf = (await call("/library")).books; }
+  catch (e) { shelfProblem = e.message; }
+  if (!editing) showShelf();
+}
+
+function cards() {
+  const found = (shelf || []).filter(b => (b.title + " " + b.author).toLowerCase().includes(search.toLowerCase()));
+  return found.map(b => el("div", {className: "card", onclick: () => open(b)}, cover(b), el("b", {textContent: b.title}),
+    el("small", {textContent: `${b.pages} pages · ${mb(b.size)}`})));
+}
+
+function showShelf() {
+  if (!account.email) return $("library").replaceChildren(el("p", {textContent: "Sign in with Google to see your library."}));
+  if (shelfProblem) return $("library").replaceChildren(el("p", {className: "bad", textContent: shelfProblem}), el("p", {}, el("button", {textContent: "Try again", onclick: load})));
+  if (!shelf) return $("library").replaceChildren(el("p", {textContent: "Loading your library…"}));
+  const grid = el("div", {className: "shelf"}, ...cards());
+  const box = el("input", {id: "search", className: "field", placeholder: "Search your library", value: search, oninput: e => { search = e.target.value; grid.replaceChildren(...cards()); }});
+  $("library").replaceChildren(box, grid, ...(shelf.length ? [] : [el("p", {textContent: "Nothing in Drive yet."})]));
+}
+
+// Any picture the browser can show, shrunk and made a PNG, which is what the phone keeps.
+async function useCover(file) {
+  try {
+    const image = await createImageBitmap(file), scale = Math.min(1, 900 / image.width);
+    const canvas = el("canvas", {width: Math.round(image.width * scale), height: Math.round(image.height * scale)});
+    canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+    const url = canvas.toDataURL("image/png");
+    editing.cover = url.split(",")[1];
+    Object.assign(editing.box.style, {backgroundImage: `url(${url})`});
+    editing.box.textContent = ""; editing.box.classList.remove("none");
+    editing.hint.textContent = "New cover, not saved yet";
+  } catch (e) { editing.hint.textContent = "That file isn't a picture this browser can read"; }
+}
+
+async function open(b) {
+  editing = {id: b.id};
+  $("library").replaceChildren(el("p", {textContent: "Opening…"}));
+  let full;
+  try { full = await call("/book?id=" + b.id); }
+  catch (e) { editing = null; shelfProblem = e.message; return showShelf(); }
+  if (editing?.id !== b.id) return;
+  const close = () => { editing = null; showShelf(); };
+  const title = el("input", {className: "field", value: full.title}), author = el("input", {className: "field", value: full.author});
+  const about = el("textarea", {className: "field", value: full.about});
+  const hint = el("small", {textContent: "or drop or paste an image here"}), box = cover(b);
+  const pick = el("input", {type: "file", accept: "image/*", hidden: true, onchange: e => e.target.files[0] && useCover(e.target.files[0])});
+  const problem = el("p", {className: "bad"});
+  const save = el("button", {className: "save", textContent: "Save", onclick: async () => {
+    save.disabled = true; save.textContent = "Saving…";
+    try {
+      await call("/save?id=" + b.id, {title: title.value, author: author.value, about: about.value, cover: editing.cover || null});
+      close(); load();
+    } catch (e) { problem.textContent = e.message; save.disabled = false; save.textContent = "Save"; }
+  }});
+  Object.assign(editing, {box, hint, close});
+  $("library").replaceChildren(el("div", {className: "edit"},
+    el("div", {className: "left"}, box, el("button", {className: "hot", textContent: "Choose cover", onclick: () => pick.click()}), hint, pick),
+    el("div", {className: "right"}, el("small", {textContent: "Title"}), title, el("small", {textContent: "Author"}), author,
+      el("small", {textContent: "Description"}), about,
+      el("div", {className: "acts"},
+        el("button", {className: "gone", textContent: "Remove from Drive", onclick: async () => {
+          if (!confirm(`Move “${b.title}” to the bin in your Google Drive? Copies already on your devices stay.`)) return;
+          try { await call("/remove?id=" + b.id, {}); close(); load(); } catch (e) { problem.textContent = e.message; }
+        }}),
+        el("span"), el("button", {textContent: "Cancel", onclick: close}), save),
+      problem)));
+}
+
+function show(name) {
+  view = name; editing = null;
+  $("library").hidden = name !== "library"; $("adder").hidden = name !== "add";
+  $("toLibrary").classList.toggle("on", name === "library"); $("toAdd").classList.toggle("on", name === "add");
+  if (name === "library") { showShelf(); if (account.email) load(); }
+}
+$("toLibrary").onclick = () => show("library");
+$("toAdd").onclick = () => show("add");
+addEventListener("paste", e => {
+  const image = [...e.clipboardData.files].find(f => f.type.startsWith("image/"));
+  if (editing?.box && image) { e.preventDefault(); useCover(image); }
+});
+
+$("who").onclick = () => call("/signin", {}).then(() => { account.signing = true; draw(); });
+$("pick").onchange = e => { add([...e.target.files]); e.target.value = ""; };
+addEventListener("dragover", e => { e.preventDefault(); $("drop").classList.add("over"); });
+addEventListener("dragleave", e => { if (!e.relatedTarget) $("drop").classList.remove("over"); });
+addEventListener("drop", e => {
+  e.preventDefault(); $("drop").classList.remove("over");
+  const dropped = [...e.dataTransfer.files];
+  const image = dropped.find(f => f.type.startsWith("image/"));
+  if (editing?.box && image) return useCover(image);
+  const epubs = dropped.filter(f => /\.epub$/i.test(f.name));
+  if (!epubs.length) return;
+  if (view !== "add") show("add");
+  add(epubs);
+});
+draw(); showShelf(); watch();
+</script>
